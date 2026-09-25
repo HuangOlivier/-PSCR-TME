@@ -6,6 +6,7 @@
 int main () {
 
 	std::string abc = "abc";
+	//FAUTE : réserver la derniere case pour le \0
 	char * str = new char [4];
 	str[0] = 'a';
 	str[1] = 'b';
@@ -29,7 +30,7 @@ int main () {
 	for (i= list.size() - 1 ; i > 0 ; i--) {
 		std::cout << "elt " << i << ": " << list[i] << std::endl;
 	}
-
+	//FAUTE : ya pas a libérer 
 	// liberer les char de la chaine
 	for (char *cp = str ; *cp ; cp++) {
 		//delete cp;
