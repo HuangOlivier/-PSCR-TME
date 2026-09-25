@@ -6,10 +6,11 @@
 int main () {
 
 	std::string abc = "abc";
-	char * str = new char [3];
+	char * str = new char [4];
 	str[0] = 'a';
 	str[1] = 'b';
 	str[2] = 'c';
+	str[3] = '\0';
 	size_t i = 0;
 
 	if (! strcmp (str, abc.c_str())) {
@@ -31,7 +32,7 @@ int main () {
 
 	// liberer les char de la chaine
 	for (char *cp = str ; *cp ; cp++) {
-		delete cp;
+		//delete cp;
 	}
 	// et la chaine elle meme
 	//FAUTE : 
