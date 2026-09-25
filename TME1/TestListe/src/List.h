@@ -34,10 +34,8 @@ public:
 	const std::string & operator[] (size_t index) const ;
 
 	void push_back (const std::string& val) ;
-
-	void push_front (const std::string& val) {
-		tete = new Chainon(val,tete);
-	}
+	//FAUTE :pas besoin de d'ecrire le corps de la fonction ici
+	void push_front (const std::string& val) ;
 
 	bool empty() ;
 

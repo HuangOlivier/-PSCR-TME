@@ -24,7 +24,8 @@ int main () {
 	std::cout << "Taille : " << list.size() << std::endl;
 
 	// Affiche à l'envers
-	for (i= list.size() - 1 ; i >= 0 ; i--) {
+	//FAUTE : pas >= sinon on dépasse
+	for (i= list.size() - 1 ; i > 0 ; i--) {
 		std::cout << "elt " << i << ": " << list[i] << std::endl;
 	}
 
@@ -33,6 +34,7 @@ int main () {
 		delete cp;
 	}
 	// et la chaine elle meme
-	delete str;
+	//FAUTE : 
+	delete [] str;
 
 }

@@ -1,18 +1,22 @@
-
+//FAUTE :il faut un include sinon on peut pas utiliser les ress de List.h
+#include "List.h"
 namespace pr {
 
 // ******************* Chainon
 Chainon::Chainon (const std::string & data, Chainon * next):data(data),next(next) {};
-
+//FAUTE :il faut initialiser tete
+Chainon * tete;
 size_t Chainon::length() {
 	size_t len = 1;
-	if (next != nullptr) {
+	if (next) {
 		len += next->length();
+		
 	}
-	return length();
+	//FAUTE :changer length() en len
+	return len;
 }
-
-void Chainon::print (std::ostream & os) {
+//FAUTE :garder le const
+void Chainon::print (std::ostream & os) const{
 	os << data ;
 	if (next != nullptr) {
 		os << ", ";
@@ -68,4 +72,3 @@ std::ostream & operator<< (std::ostream & os, const pr::List & vec)
 	os << "]";
 	return os;
 }
-
