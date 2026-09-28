@@ -18,6 +18,24 @@ static std::string cleanWord(const std::string& raw) {
 	return w;
 }
 
+size_t getFrequency(const std::vector<std::pair<std::string, size_t>>& seen, const std::string& word) {
+	for (const auto& mot : seen) {
+		if (mot.first == word) {
+			return mot.second;
+		}
+	}
+	return 0;
+}
+void sortAndPrintTop(std::vector<std::pair<std::string,size_t>>& dico, size_t topN = 10){
+	std::sort(dico.begin(),dico.end(),[] (const auto& a, const auto& b){return a.second>b.second;});
+	size_t n = std::min(topN, dico.size());
+
+for (size_t i = 0; i < n; i++) {
+    std::cout << dico[i].first << " : " << dico[i].second << std::endl;
+}
+
+}
+
 int main(int argc, char** argv) {
 	using namespace std;
 	using namespace std::chrono;
@@ -53,9 +71,9 @@ int main(int argc, char** argv) {
 			if (word.empty()) continue;
 
 			// word est maintenant "tout propre"
-			if (nombre_lu % 100 == 0)
+			//if (nombre_lu % 100 == 0)
 				// on affiche un mot "propre" sur 100
-				cout << nombre_lu << ": "<< word << endl;
+			//	cout << nombre_lu << ": "<< word << endl;
 			nombre_lu++;
 		}
 	input.close();
@@ -65,19 +83,51 @@ int main(int argc, char** argv) {
 	} else if (mode == "unique") {
 		// skeleton for unique mode
 		// before the loop: declare a vector "seen"
-		// TODO
-
+		// TODO:DONE
+		vector<string> seen;
 		while (input >> word) {
 			// élimine la ponctuation et les caractères spéciaux
 			word = cleanWord(word);
 			if (word.empty()) continue;
-
+			bool nouveau=true;
 			// add to seen if it is new
-			// TODO
+			// TODO:DONE
+			for (const string& mot:seen ){
+				if (mot == word){
+					nouveau=false;
+					break;
+
+				}
+			}
+			if (nouveau == true)
+				seen.push_back(word);
 		}
 	input.close();
-	// TODO
+	// TODO:DONE
+	cout << "Found " << seen.size() << " unique words." << endl;
+
+	} else if (mode == "freq") {	
+		vector<pair<string,size_t>> seen;
+		while (input >> word) {
+			bool nouveau=true;
+			word = cleanWord(word);
+			if (word.empty()) continue;
+			for (auto& mot:seen){ //ou pair<string,size_t>
+				if (mot.first == word){
+					mot.second+=1;
+					nouveau =false;
+					break;
+				}
+			}
+			if(nouveau == true)
+				seen.push_back({word,1});
+		}
+		sortAndPrintTop(seen);
+	input.close();
 	// cout << "Found " << seen.size() << " unique words." << endl;
+	// cout << "war : " << getFrequency(seen, "war") << endl;
+	// cout << "peace : " << getFrequency(seen, "peace") << endl;
+	// cout << "toto : " << getFrequency(seen, "toto") << endl;
 
 	} else {
 		// unknown mode: print usage and exit
