@@ -14,10 +14,18 @@ class FreqMap {
 public:
     // Un bucket est une liste simplement chaînée de (mot, compteur).
     using Bucket = std::forward_list<WordCount>;
-
+    
     // TODO : constructeur prenant le nombre de buckets
+    FreqMap(size_t nbbucket){
+        buckets = vector<Bucket>(nbbucket);
+        nbEntry=0
+    }
 
     // TODO : size_t size() const
+    size_t size() const{
+        return this.nbEntry
+
+    }
 
     // TODO : void incrementFrequency(const std::string& word)
 
@@ -27,4 +35,6 @@ public:
 
 private:
     // TODO : les buckets, et le nombre d'entrées
+    std::vector<Bucket> buckets;
+    size_t nbEntry;
 };

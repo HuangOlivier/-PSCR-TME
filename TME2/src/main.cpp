@@ -18,7 +18,7 @@ static std::string cleanWord(const std::string& raw) {
 	return w;
 }
 
-size_t getFrequency(const std::vector<std::pair<std::string, size_t>>& seen, const std::string& word) {
+size_t getFrequency(const std::vector<WordCount>& seen, const std::string& word) {
 	for (const auto& mot : seen) {
 		if (mot.first == word) {
 			return mot.second;
@@ -26,7 +26,7 @@ size_t getFrequency(const std::vector<std::pair<std::string, size_t>>& seen, con
 	}
 	return 0;
 }
-void sortAndPrintTop(std::vector<std::pair<std::string,size_t>>& dico, size_t topN = 10){
+void sortAndPrintTop(std::vector<WordCount>& dico, size_t topN = 10){
 	std::sort(dico.begin(),dico.end(),[] (const auto& a, const auto& b){return a.second>b.second;});
 	size_t n = std::min(topN, dico.size());
 
@@ -107,12 +107,12 @@ int main(int argc, char** argv) {
 	cout << "Found " << seen.size() << " unique words." << endl;
 
 	} else if (mode == "freq") {	
-		vector<pair<string,size_t>> seen;
+		vector<WordCount> seen;
 		while (input >> word) {
 			bool nouveau=true;
 			word = cleanWord(word);
 			if (word.empty()) continue;
-			for (auto& mot:seen){ //ou pair<string,size_t>
+			for (auto& mot:seen){ 
 				if (mot.first == word){
 					mot.second+=1;
 					nouveau =false;
@@ -122,12 +122,27 @@ int main(int argc, char** argv) {
 			if(nouveau == true)
 				seen.push_back({word,1});
 		}
+		cout << "Found " << seen.size() << " unique words." << endl;
+		cout << "war : " << getFrequency(seen, "war") << endl;
+		cout << "peace : " << getFrequency(seen, "peace") << endl;
+		cout << "toto : " << getFrequency(seen, "toto") << endl;
 		sortAndPrintTop(seen);
 	input.close();
-	// cout << "Found " << seen.size() << " unique words." << endl;
-	// cout << "war : " << getFrequency(seen, "war") << endl;
-	// cout << "peace : " << getFrequency(seen, "peace") << endl;
-	// cout << "toto : " << getFrequency(seen, "toto") << endl;
+	} else if (mode == "freqstd") {	
+		unordered_map<string,int> map;
+		while (input >> word) {
+			word = cleanWord(word);
+			if (word.empty()) continue;
+			map[word]++;
+
+		}
+		vector<WordCount> seen(map.begin(),map.end());
+		cout << "Found " << seen.size() << " unique words." << endl;
+		cout << "war : " << getFrequency(seen, "war") << endl;
+		cout << "peace : " << getFrequency(seen, "peace") << endl;
+		cout << "toto : " << getFrequency(seen, "toto") << endl;
+		sortAndPrintTop(seen);
+	input.close();
 
 	} else {
 		// unknown mode: print usage and exit
