@@ -23,27 +23,29 @@ public:
 
     // TODO : size_t size() const
     size_t size() const{
-        return this.nbEntry
+        return nbEntry;
 
     }
 
     // TODO : void incrementFrequency(const std::string& word)
     void incrementFrequency(const std::string& word) {
-        size_t h = std::hash<std::string>{}(word);
+        size_t h = hash<string>{}(word);
         size_t idx = h % buckets.size();
-
-        // Parcours unique du bucket pour chercher le mot
         for (auto& entry : buckets[idx]) {
             if (entry.first == word) {
                 entry.second++;
-                return; // Trouvé et incrémenté, on sort
+                break;
             }
         }
         buckets[idx].emplace_front(word, 1);
             nbEntry++;
     }
     // TODO : std::vector<WordCount> toKeyValuePairs() const
-
+vector<WordCount> toKeyValuePairs() const{
+    for (bucket b:buckets){
+        for 
+    }
+}
     // TODO (bonus) : void grow()
 
 private:
