@@ -88,8 +88,30 @@ int main(int argc, char *argv[]) {
         worker.join();
     } else if (opts.mode == "pipe_mt") {
         // Q3 : partir d’une copie du mode pipe.
-        std::cerr << "Mode pipe_mt a implementer (Q3).\n";
-        return 2;
+        // 1. Construire la file de chemins.
+        pr::FileQueue fileQueue(opts.queue_size);
+
+        // 2. Lancer leS consommateur.
+        std::vector<std::thread> workers;
+        for (int i=0;i<opts.num_threads;++i){
+
+            workers.emplace_back(pr::treatImage, std::ref(fileQueue), std::ref(opts.outputFolder));
+        }
+
+        // 3. Insérer les chemins découverts.
+        pr::findImageFiles(opts.inputFolder, [&](const std::filesystem::path& file) {
+            fileQueue.push(file);
+        });
+
+        // 4. Annoncer la fin des chemins.
+        for (int i = 0; i < opts.num_threads; ++i){
+            fileQueue.push(pr::FILE_POISON);
+        }
+
+        // 5. Attendre la fin des consommateur.
+        for (auto &t : workers){
+            t.join();
+        }
     } else if (opts.mode == "mt_pipeline") {
         // Q5 puis Q6 : connecter les étapes, puis paramétrer leurs effectifs.
         std::cerr << "Mode mt_pipeline a implementer (Q5).\n";
