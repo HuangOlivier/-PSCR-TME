@@ -114,8 +114,53 @@ int main(int argc, char *argv[]) {
         }
     } else if (opts.mode == "mt_pipeline") {
         // Q5 puis Q6 : connecter les étapes, puis paramétrer leurs effectifs.
-        std::cerr << "Mode mt_pipeline a implementer (Q5).\n";
-        return 2;
+        pr::FileQueue fileQueue(opts.queue_size);
+        pr::ImageTaskQueue imageQueue(opts.queue_size);
+        pr::ImageTaskQueue resizedQueue(opts.queue_size);
+
+        std::vector<std::thread> readers;
+        std::vector<std::thread> resizers;
+        std::vector<std::thread> savers;
+
+        for (int i=0;i<opts.nbread;++i){
+            readers.emplace_back(pr::reader,std::ref(fileQueue),std::ref(imageQueue));
+        }
+        for (int i=0;i<opts.nbresize;++i){
+            resizers.emplace_back(pr::resizer,std::ref(imageQueue),std::ref(resizedQueue));
+        }
+        for (int i=0;i<opts.nbwrite;++i){
+            savers.emplace_back(pr::saver,std::ref(resizedQueue),opts.outputFolder);
+        }
+
+        // 3. Insérer les chemins découverts.
+        pr::findImageFiles(opts.inputFolder, [&](const std::filesystem::path& file) {
+            fileQueue.push(file);
+        });
+
+        //les fin et join
+        for (int i=0; i<opts.nbread;++i){
+            fileQueue.push(pr::FILE_POISON);
+        }
+        for (auto& t: readers){
+            t.join();
+        }
+        
+        for (int i=0; i<opts.nbresize;++i){
+            imageQueue.push(pr::TASK_POISON);
+        }
+        for (auto& t: resizers){
+            t.join(); 
+        }
+
+        for (int i=0; i<opts.nbwrite;++i){
+            resizedQueue.push(pr::TASK_POISON);
+        }
+        for (auto& t: savers){
+            t.join();
+        }
+
+        
+
     } else {
         std::cerr << "Unknown mode '" << opts.mode << "'. Supported modes: resize, pipe, pipe_mt, mt_pipeline" << std::endl;
         return 1;

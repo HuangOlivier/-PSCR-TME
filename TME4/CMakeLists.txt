@@ -36,4 +36,3 @@ target_include_directories(TME4 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # Link Qt libraries
 target_link_libraries(TME4 Qt6::Core Qt6::Gui)
-
