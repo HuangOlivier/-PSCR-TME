@@ -23,7 +23,17 @@ void treatImage(FileQueue& fileQueue, const std::filesystem::path& outputFolder)
 
 void reader(FileQueue& fileQueue, ImageTaskQueue& imageQueue) {
     pr::thread_timer timer;
-    // Q4 : compléter la boucle de cette étape.
+    // Q4 : compléter la boucle de cette étape.DONE
+    while (true) {
+        std::filesystem::path file = fileQueue.pop();
+        if (file == FILE_POISON) break;
+        QImage original = loadImage(file);
+        if (!original.isNull()) {
+            //creer le pointeur TaskData qu'on va push dans la file 
+            TaskData* task = new TaskData{original, file.filename()};  
+            imageQueue.push(task);
+        }
+    }
     (void)fileQueue;
     (void)imageQueue;
     std::stringstream ss;
@@ -34,6 +44,16 @@ void reader(FileQueue& fileQueue, ImageTaskQueue& imageQueue) {
 void resizer(ImageTaskQueue& imageQueue, ImageTaskQueue& resizedQueue) {
     pr::thread_timer timer;
     // Q4 : compléter la boucle de cette étape.
+    while (true) {
+        //recupere le pointeur TaskData
+        TaskData* image=imageQueue.pop();
+        if (image == TASK_POISON) break;
+        if (!image->image.isNull()) {
+            image->image=resizeImage(image->image);
+
+        resizedQueue.push(image);
+        }
+    }
     (void)imageQueue;
     (void)resizedQueue;
     std::stringstream ss;
@@ -44,6 +64,13 @@ void resizer(ImageTaskQueue& imageQueue, ImageTaskQueue& resizedQueue) {
 void saver(ImageTaskQueue& resizedQueue, const std::filesystem::path& outputFolder) {
     pr::thread_timer timer;
     // Q4 : compléter la boucle de cette étape.
+    while (true) {
+        TaskData* resized = resizedQueue.pop();
+        if (resized == TASK_POISON) break;
+        if (!resized->image.isNull()) {
+            saveImage(resized->image, outputFolder / resized->filename);
+        }
+    }
     (void)resizedQueue;
     (void)outputFolder;
     std::stringstream ss;
