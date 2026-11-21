@@ -46,25 +46,26 @@ public:
             for (int x = 0; x < scene.getWidth(); x++) {
                 threads.emplace_back([y,x,&screen,&scene,&img]()->void{
                     // le point de l'ecran par lequel passe ce rayon
-                auto& screenPoint = screen[y][x];
-                // le rayon a inspecter
-                Ray ray(scene.getCameraPos(), screenPoint);
+                    auto& screenPoint = screen[y][x];
+                    // le rayon a inspecter
+                    Ray ray(scene.getCameraPos(), screenPoint);
 
-                int targetSphere = scene.findClosestInter(ray);
+                    int targetSphere = scene.findClosestInter(ray);
 
-                if (targetSphere == -1) {
-                    // keep background color
-                    return;
-                } else {
-                    const Sphere& obj = scene.getObject(targetSphere);
-                    // pixel prend la couleur de l'objet
-                    Color finalcolor = scene.computeColor(obj, ray);
-                    // mettre a jour la couleur du pixel dans l'image finale.
-                    img.pixel(x, y) = finalcolor;
-                }
+                    if (targetSphere == -1) {
+                        // keep background color
+                        return;
+                    } else {
+                        const Sphere& obj = scene.getObject(targetSphere);
+                        // pixel prend la couleur de l'objet
+                        Color finalcolor = scene.computeColor(obj, ray);
+                        // mettre a jour la couleur du pixel dans l'image finale.
+                        img.pixel(x, y) = finalcolor;
+                    }
                 });
             }
         }
+        //on attend les threads
         for (auto &t: threads){
             t.join();
         }
@@ -98,8 +99,46 @@ public:
             }
                 
             });
-
+        //on attend les threads
         }
+        for (auto &t: threads){
+            t.join();
+        }
+    }
+    void renderThreadManual(const Scene& scene, Image& img,int nbthread){
+        const Scene::screen_t& screen = scene.getScreenPoints();
+        std::vector<std::thread> threads;
+        threads.reserve(scene.getHeight()/nbthread+1);
+        size_t taille = scene.getHeight();
+        for (int i=0; i<nbthread;++i){
+            //creation du debut fin selon la formule
+            size_t start=i*taille/nbthread;
+            size_t end= (i+1)*taille/nbthread;
+            threads.emplace_back([&img,&scene,&screen,start,end]()->void{
+                for (int y=start;y<end;++y){
+                    for( int x=0;x<scene.getWidth();++x){
+
+                        auto& screenPoint = screen[y][x];
+                        // le rayon a inspecter
+                        Ray ray(scene.getCameraPos(), screenPoint);
+
+                        int targetSphere = scene.findClosestInter(ray);
+
+                        if (targetSphere == -1) {
+                            // keep background color
+                            continue;
+                        } else {
+                            const Sphere& obj = scene.getObject(targetSphere);
+                            // pixel prend la couleur de l'objet
+                            Color finalcolor = scene.computeColor(obj, ray);
+                            // mettre a jour la couleur du pixel dans l'image finale.
+                            img.pixel(x, y) = finalcolor;
+                        }
+                    }
+                }
+            });
+        }
+        //on attend les threads
         for (auto &t: threads){
             t.join();
         }
