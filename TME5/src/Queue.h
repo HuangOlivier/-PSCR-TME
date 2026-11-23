@@ -15,25 +15,38 @@ class Queue {
     std::deque<T*> queue_;
     size_t capacity_;
     std::mutex m;
+    //on creer une condition
+    bool blocking_=true;
+    std::condition_variable cond;
 public:
     explicit Queue(size_t capacity) : capacity_(capacity) {}
 
+    void setBlocking(bool blocking){
+        std::unique_lock lock(m);
+        blocking_ = blocking;
+        cond.notify_all()
+
+    }
     bool push(T* value) {
         std::unique_lock lock(m);
+        cond.wait(lock,[this](){return queue_.size()<capacity_ || !blocking_});
         if (queue_.size() == capacity_) {
             return false;
         }
         queue_.push_back(value);
+        cond.notify_all();
         return true;
     }
 
     T* pop() {
         std::unique_lock lock(m);
+        cond.wait(lock,[this](){ return queue_.size()>0 || !blocking});
         if (queue_.empty()) {
             return nullptr;
         }
         T* value = queue_.front();
         queue_.pop_front();
+        cond.notify_all();
         return value;
     }
 
